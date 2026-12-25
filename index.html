@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dino Helper</title>
+<meta name="description" content="A touch game about nine dinosaurs for young children. The child walks a 3D valley, counts stepping stones over a river, digs up fossil bones that wake up, brings lost eggs home by clue, feeds hungry dinosaurs, and paints a new dinosaur, then decorates a park with the stars earned. Dinosaur names are spoken in English, Korean and Chinese; everything else is in English.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17261c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dino Helper">
+<meta property="og:title" content="Dino Helper">
+<meta property="og:description" content="태블릿에서 손으로 만지며 노는 공룡 놀이. 뼈를 찾고, 알을 엄마에게 돌려주고, 나만의 공룡을 만들어요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://batlabresearch.github.io/Dino/share-1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="화산이 있는 골짜기를 걸어 다니는 공룡들">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="layer"></div>
+<div id="say" aria-live="polite"><p></p><div class="names" hidden><b class="en" lang="en"></b><b class="ko" lang="ko"></b><b class="zh" lang="zh-CN"></b></div></div>
+<button id="home" class="round" aria-label="Home"></button>
+<div id="stars" aria-label="Stars"></div>
+<button id="me" hidden aria-label="Who is playing"></button>
+<div id="veil" class="on"></div>
+<div id="start"><h1>Dino Helper</h1><button id="play" aria-label="Start"></button><div class="load"><i></i></div><p></p><div id="players"></div></div>
+<button id="gear" aria-label="부모 화면. 1.5초 동안 누르세요"></button>
+<div id="hint" lang="ko" role="status">설정은 1.5초 동안 꾹 누르세요</div>
+<dialog id="parent" lang="ko"></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
