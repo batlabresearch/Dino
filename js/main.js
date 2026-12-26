@@ -9,14 +9,15 @@ import { S, save, day, earn, timeUp, grown, players, me, use } from './store.js'
 import { icon } from './icons.js';
 import { openParent, holdButton } from './parent.js';
 import { drawList, drawForm, clear, esc } from './players.js';
+import { hub, inside, toMarket, marketButton, face } from './hub.js';
 import { STAR, TX } from './data.js';
 import './home.js'; import './stones.js'; import './dig.js'; import './eggs.js'; import './dinner.js'; import './maker.js'; import './visit.js'; import './park.js'; import './album.js'; import './bedtime.js';
 
 const $ = s => document.querySelector(s), start = $('#start'), homeB = $('#home'), stars = $('#stars');
 homeB.innerHTML = icon('home'); homeB.onclick = () => { sfx.tap(); home({ quiet: true }); };
 const showStars = () => { stars.innerHTML = icon('star') + `<b>${S.stars}</b>`; }; document.addEventListener('stars', showStars); showStars();
-const meB = $('#me'), showMe = () => { meB.hidden = !me; if (me) meB.innerHTML = `<img src="${PIC[me.pic + '-face'] ?? ''}" alt=""><b>${esc(me.name)}</b>`; };
-meB.onclick = () => { sfx.tap(); who(); };
+const meB = $('#me'), showMe = () => { meB.hidden = !me; if (me) meB.innerHTML = `<img src="${face(me, PIC[me.pic + '-face'])}" alt=""><b>${esc(me.name)}</b>`; };
+meB.onclick = () => { sfx.tap(); hush(); if (hub) toMarket(); else who(); }; marketButton(() => { unlock(); sfx.tap(); hush(); });
 
 let shown = '';                              // the date the child is playing on
 const sleep = again => { const d = day(); shown = d.date; d.asleep = true; save(); setTimeout(() => { if (S.day?.asleep) awake?.release().catch(() => { }); }, 90000); return go('bedtime', { locked: true, again }); };
@@ -54,7 +55,7 @@ setInterval(tick, 5000);
 
 function parent() {
   if (!players.length) return; hush();
-  openParent({ change: () => { showStars(); showMe(); if (start.hidden) home({ quiet: true }); else drawList(enter, () => form(null)); }, list: who, form });
+  openParent({ change: () => { showStars(); showMe(); if (start.hidden) home({ quiet: true }); else who(); }, list: who, form });
 }
 $('#gear').innerHTML = icon('gear'); const hint = $('#hint'); let hintT = 0;
 holdButton($('#gear'), () => { hint.classList.remove('on'); parent(); }, () => { hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.remove('on'), 3000); });
@@ -62,12 +63,18 @@ holdButton($('#gear'), () => { hint.classList.remove('on'); parent(); }, () => {
 /* ---------- who is playing ---------- */
 /** Has to be called by a touch: only then the browser allows sound and the full screen. */
 function enter(p) {
-  unlock(); sfx.yay(); use(p); if (grown()) loadMore(); clear(); showStars(); showMe(); start.hidden = true; document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { });
+  unlock(); sfx.yay(); use(p); if (grown()) loadMore(); clear(); showStars(); showMe(); start.hidden = true; if (!inside) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { });
   home();
   try { navigator.storage?.persist?.().catch(() => { }); } catch { /* a locked frame may refuse */ }      // asks Chrome not to clear the child's things on its own
 }
+/** On the web the market page has already asked who plays. Opened by its own address, the app waits for one touch: only then the browser allows sound. */
+function wait() {
+  if (!me) return toMarket(); if (inside) { addEventListener('pointerdown', unlock, { once: true, capture: true }); return enter(me); }
+  hush(); go('home', { demo: true }); start.hidden = false; clear(); showMe(); start.classList.add('new');
+}
 /** Back to the start screen. Without an ID there is only the big button. */
 function who() {
+  if (hub) return wait();
   hush(); go('home', { demo: true }); start.hidden = false; clear(); showMe(); start.classList.toggle('new', !players.length);
   if (players.length) drawList(enter, () => form(null));
 }
@@ -84,7 +91,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
     const [, voice, more] = await Promise.all([loadDinos(k => step('d', k)), loadVoice(k => step('v', k)), !big || loadMore(k => step('o', k)), loadSound()]); if (!voice || !more) $('#start p').textContent = '음성 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.';
     await document.fonts?.ready; skinMap(); await breathe(); drawPictures(renderer); step('m', .5); await breathe(); land.build(scene); step('m', 1); resize(); await breathe();
   } catch (e) { console.error(e); $('#start p').textContent = e.message === 'offline' ? '공룡 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.' : '3D 화면을 열지 못했습니다. 크롬을 최신 버전으로 바꾼 뒤 다시 열어 주세요.'; return; }
-  const b = $('#play'); b.innerHTML = icon('play'); b.onclick = () => { unlock(); sfx.yay(); form(null); }; who(); start.classList.add('ready');
+  const b = $('#play'); b.innerHTML = icon('play'); b.onclick = () => { unlock(); if (hub) return enter(me); sfx.yay(); form(null); }; who(); start.classList.add('ready');
 })();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => { });
 window.dinoHelper = { go, home, S, day, tick, players };
