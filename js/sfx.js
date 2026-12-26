@@ -81,7 +81,9 @@ export const sfx = {
   chew: (k, v = .95) => play({ meat: 'chomp', fish: 'gulp', leaves: 'munch' }[k], v),
   // life in the valley
   drink: (v = .5, rate = 1) => play('drink', v, rate),
-  gulp: (v = .5) => play('gulp', v),
+  gulp: (v = .5, rate = 1) => play('gulp', v, rate),
+  strip: (v = .7, rate = 1) => play('strip', v, rate),
+  leaves: (v = .7) => play('leaves', v),
   bonk: (v = .8, rate = 1) => play('bonk', v, rate),
   bump: (v = .8, rate = 1) => play('bump', v, rate),
   swing: (v = .8, rate = 1) => play('swing', v, rate),

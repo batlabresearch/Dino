@@ -16,20 +16,22 @@ export function dust(root, x, y, z, r = 1, n = 9, color = 0xd9c69a) {
   tween(1100, k => l.forEach(s => { const u = s.userData; s.position.set(x + u.x * k, y + u.y * k, z + u.z * k); s.scale.setScalar(u.s * (.4 + 1.3 * k)); s.material.opacity = .62 * (1 - k) * min(1, k * 9); }), ease.out).then(() => l.forEach(s => { s.removeFromParent(); s.material.dispose(); }));
 }
 
-export function wild({ root, cast, all, free, mute = false, slow = 1 }) {
-  const acts = new Set(), next = { drink: 7 * slow, fight: 15 * slow, fire: 10 * slow, cry: 6 }, last = []; let order = 0, stopped = false;
+export function wild({ root, cast, all, free, tree, stand, poses, mute = false, slow = 1 }) {
+  const acts = new Set(), next = { eat: 3 * slow, drink: 7 * slow, fight: 15 * slow, fire: 10 * slow, cry: 6 }, last = []; let order = 0, stopped = false;
   const busy = g => g.userData.act || g.userData.away, sound = (n, ...a) => { if (!mute) return sfx[n](...a); }, calm = g => { const s = g.userData.s; Object.assign(s, { walk: 0, pace: 1, roar: 0, open: 0, tilt: 0, crouch: 0, stretch: 0, happy: 0, look: 0 }); const a = { dip: s.dip, lash: s.lash, duck: s.duck }; tween(500, k => { if (g.userData.act) return; for (const n in a) s[n] = a[n] * (1 - k); }); };
   function begin(...who) { const A = { on: true, who }; who.forEach(g => { cast.stop(g); g.userData.act = A; g.userData.graze = false; calmNow(g); }); acts.add(A); return A; }
   const calmNow = g => Object.assign(g.userData.s, { tilt: 0, open: 0, look: 0 });
-  function end(A, rest = 3) { if (!A.on) return; A.on = false; acts.delete(A); A.who.forEach(g => { g.userData.act = null; g.userData.rest = rest + random() * 4; cast.stop(g); calm(g); }); }
+  function end(A, rest = 3) { if (!A.on) return; A.on = false; acts.delete(A); A.off?.(); A.who.forEach(g => { g.userData.act = null; g.userData.rest = rest + random() * 4; cast.stop(g); calm(g); }); }
   /** Walks there, but gives up after a while. */
   const reach = async (A, g, x, z, a, pace = 1.15, ms = 30000) => { const ok = await Promise.race([cast.go(g, x, z, a, pace).then(() => true), wait(ms).then(() => false)]); return A.on && ok; };
-  const clear = (x0, z0, x1, z1, r, not) => { const l = max(.01, (x1 - x0) ** 2 + (z1 - z0) ** 2); return !all.some(o => { if (not.includes(o)) return false; const p = o.position, q = o.userData.goal, t = max(0, min(1, ((p.x - x0) * (x1 - x0) + (p.z - z0) * (z1 - z0)) / l)), room = r + o.userData.len * .4; return hypot(x0 + (x1 - x0) * t - p.x, z0 + (z1 - z0) * t - p.z) < room || q?.x !== undefined && hypot(q.x - x1, q.z - z1) < room; }); };
+  // is the way free? The small ones fit under the branches of the tall tree, the big one keeps its neck out of them
+  const clear = (x0, z0, x1, z1, r, not) => { const l = max(.01, (x1 - x0) ** 2 + (z1 - z0) ** 2); if (tree) { const [x, z] = tree.at, t = max(0, min(1, ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / l)); if (hypot(x0 + (x1 - x0) * t - x, z0 + (z1 - z0) * t - z) < (not.some(g => g.userData.height > 8) ? 4.4 : min(r + 1, 3))) return false; } return !all.some(o => { if (not.includes(o)) return false; const p = o.position, q = o.userData.goal, t = max(0, min(1, ((p.x - x0) * (x1 - x0) + (p.z - z0) * (z1 - z0)) / l)), room = r + o.userData.len * .4; return hypot(x0 + (x1 - x0) * t - p.x, z0 + (z1 - z0) * t - p.z) < room || q?.x !== undefined && hypot(q.x - x1, q.z - z1) < room; }); };
 
   /* ---------- drinking ---------- */
+  // the brachiosaurus goes round its tree: behind it, or far in front of it
   async function drink(g) {
     const u = g.userData, size = u.size; let plan = null;
-    for (let i = 0; i < 24 && !plan; i++) { const z = -21 + random() * 17, a = (random() - .35) * .7, bx = riverX(z) - riverW(z) - .15; let x = bx - cos(a) * size * .4, zz = z + sin(a) * size * .4, r; for (let k = 0; k < 3; k++) { r = u.reach(WATER + .04 - ground(x, zz)); x = bx - cos(a) * r.x; zz = z + sin(a) * r.x; } if (abs(r.y - (WATER + .04 - ground(x, zz))) < .3 && clear(g.position.x, g.position.z, x, zz, u.len * .32, [g])) plan = { x, z: zz, a, mx: bx + .1, mz: z }; }
+    for (let i = 0; i < 24 && !plan; i++) { const z = u.height <= 8 ? -21 + random() * 17 : random() < .7 ? -26 + random() * 3 : -11 + random() * 11, a = (random() - .35) * .7, bx = riverX(z) - riverW(z) - .15; let x = bx - cos(a) * size * .4, zz = z + sin(a) * size * .4, r; for (let k = 0; k < 3; k++) { r = u.reach(WATER + .04 - ground(x, zz)); x = bx - cos(a) * r.x; zz = z + sin(a) * r.x; } if (abs(r.y - (WATER + .04 - ground(x, zz))) < .3 && clear(g.position.x, g.position.z, x, zz, u.len * .32, [g])) plan = { x, z: zz, a, mx: bx + .1, mz: z }; }
     if (!plan) return false; const A = begin(g), s = u.s; last.unshift(u.id); last.length = min(last.length, 4);
     (async () => {
       if (!await reach(A, g, plan.x, plan.z, plan.a)) return end(A, 1); u.reach(WATER + .04 - g.position.y); s.still = true; await wait(350); if (!A.on) return;
@@ -39,6 +41,23 @@ export function wild({ root, cast, all, free, mute = false, slow = 1 }) {
         s.open = 0; await tween(1000, k => { if (A.on) { s.dip = 1 - k; s.tilt = .8 * k; } }); if (!A.on) return; if (!round) sound('gulp', .3); await wait(900); s.tilt = 0; if (!A.on) return; await wait(500); if (!A.on) return;
       }
       s.still = false; const x = g.position.x - 5 - random() * 5, z = g.position.z + 3 + random() * 8; if (free(x, z, 2) && clear(g.position.x, g.position.z, x, z, u.len * .35, [g])) { u.act = null; A.on = false; acts.delete(A); calm(g); cast.go(g, x, z).then(() => { u.rest = 2 + random() * 5; }); } else end(A, 1);
+    })(); return true;
+  }
+
+  /* ---------- eating from the tall tree ---------- */
+  /** The brachiosaurus goes to its tree, takes three bunches of leaves and swallows them without chewing. */
+  function eat() {
+    const g = all.find(g => g.userData.id === 'brachiosaurus' && !g.userData.mine); if (!tree || !g || !g.visible || busy(g)) return false; const u = g.userData, s = u.s, [x, z, a] = stand; if (!clear(g.position.x, g.position.z, x, z, u.len * .28, [g])) return false;
+    const A = begin(g), mouth = () => spot(g, 'mouth', V); A.off = () => tree.let();
+    (async () => {
+      if (!await reach(A, g, x, z, a, 1, 45000)) return end(A, 1); s.still = true; const x0 = g.position.x, z0 = g.position.z, a0 = g.rotation.y; await tween(500, k => { if (A.on) { g.position.set(x0 + (x - x0) * k, 0, z0 + (z - z0) * k); g.position.y = ground(g.position.x, g.position.z); g.rotation.y = a0 + (a - a0) * k; } }); if (!A.on) return;
+      for (let n = 0; n < 3; n++) {
+        const b = tree.pick(); if (b < 0) break; const [tilt, look] = poses[b], t0 = s.tilt, l0 = s.look; await tween(1000, k => { if (A.on) { s.tilt = t0 + (tilt - t0) * k; s.look = l0 + (look - l0) * k; s.open = 1.05 * max(0, k * 2 - 1); } }); if (!A.on) return; await wait(350); if (!A.on) return;
+        tree.grab(b, mouth); await tween(200, k => { if (A.on) s.open = 1.05 - .95 * k; }); if (!A.on) return; sound('strip', .75, .95 + random() * .12);
+        await tween(560, k => { if (A.on) { s.tilt = tilt + .55 * k; s.look = look * (1 - .5 * k); } }, k => k * k); if (!A.on) return; tree.tear(b);
+        await tween(1100, k => { if (A.on) { s.tilt = tilt + .55 + (1 - tilt - .55) * k; s.look = look * .5 * (1 - k); s.open = .1 + .28 * abs(sin(k * PI * 2)); } }); if (!A.on) return; s.open = 0; sound('gulp', .4, .72); await wait(650); if (!A.on) return;
+      }
+      s.still = false; end(A, 4);
     })(); return true;
   }
 
@@ -90,7 +109,7 @@ export function wild({ root, cast, all, free, mute = false, slow = 1 }) {
 
   const idle = g => !busy(g) && g.visible && !g.userData.mine;
   return {
-    acts, drink, duel,
+    acts, drink, duel, eat,
     /** Everybody stops what they are doing, because the child wants to visit one of them. */
     halt() { for (const A of [...acts]) end(A, 2); stopped = true; }, resume() { stopped = false; next.drink = max(next.drink, 5); next.fight = max(next.fight, 8); },
     update(dt) {
@@ -98,6 +117,7 @@ export function wild({ root, cast, all, free, mute = false, slow = 1 }) {
       if (next.fire < 0 && !flag.guide) { next.fire = 26 + random() * 16; if (land.erupt(6.5 + random() * 2)) { sound('erupt', stopped ? .25 : .55); for (const g of all) if (idle(g) && random() < .5) tween(2600, k => { if (!g.userData.act) g.userData.s.tilt = .5 * sin(k * PI); }, ease.line); } }
       if (next.cry < 0) { next.cry = 9 + random() * 11; const l = land.flock.list, g = l[random() * l.length | 0]; g.userData.cry(); if (!speaking && !stopped) sound('cry', g.userData.kind, .3); }
       if (stopped || speaking) return;
+      if (next.eat < 0) next.eat = eat() ? 30 + random() * 14 : 3;
       if (next.drink < 0) { next.drink = 16 + random() * 12; if ([...acts].filter(A => A.who.length === 1).length < 2) { const l = all.filter(g => idle(g) && !last.includes(g.userData.id)).sort((a, b) => (b.position.x - a.position.x) * .7 + (random() - .5) * 14); for (const g of l.slice(0, 4)) if (drink(g)) break; } }
       if (next.fight < 0) { next.fight = 6; if (![...acts].some(A => A.who.length === 2)) for (let i = 0; i < RIVALS.length; i++) { const k = (order + i) % RIVALS.length, [a, b] = RIVALS[k].map(n => all.find(g => g.userData.id === n && idle(g))); if (a && b && duel(a, b)) { order = k + 1; next.fight = 30 + random() * 14; break; } } }
     },

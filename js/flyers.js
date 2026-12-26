@@ -69,9 +69,12 @@ export function makeFlyer(kind) {
 /** Some of each kind over the valley. They glide in wide circles and beat their wings now and then. */
 export function makeFlock() {
   const group = new THREE.Group(), V = new THREE.Vector3(), W = new THREE.Vector3(), list = []; let close = 0, want = 0;
-  for (let i = 0; i < 8; i++) { const big = i < 3, g = makeFlyer(big ? 'pteranodon' : 'rhamphorhynchus'); g.scale.setScalar(big ? 1.05 + i * .12 : 1.75 + (i % 3) * .2); Object.assign(g.userData, { a: big ? i * 2.2 + .4 : 1.2 + i * .23 + (i % 2) * .1, v: big ? .13 + i * .012 : -.21, i, big, next: 2 + i * 1.7, want: .2 }); group.add(g); list.push(g); }
+  // never more than three in the sky
+  for (let i = 0; i < 3; i++) { const big = i < 2, g = makeFlyer(big ? 'pteranodon' : 'rhamphorhynchus'); g.scale.setScalar(big ? 1.1 + i * .2 : 2); Object.assign(g.userData, { a: big ? i * 3 + .4 : 1.7, v: big ? .13 + i * .012 : -.21, i, big, next: 2 + i * 1.7, want: .2 }); group.add(g); list.push(g); }
   /** far: big circles over the hills. near: lower, over the back of the valley, where one sees the crest and the tail. */
-  const path = (g, a, k, out) => { const { big, i } = g.userData, rx = big ? mix(46 + i * 15, 20 + i * 4, k) : mix(38, 17 + (i % 3) * 1.6, k), rz = big ? mix(24 + i * 9, 9 + i * 2, k) : mix(20, 8 + (i % 2) * 1.5, k); return out.set(cos(a) * rx + (big ? -2 : 5), (big ? mix(25 + i * 6, 11.8 + i * 1.7, k) : mix(21, 9.6 + (i % 4) * .8, k)) + sin(a * 3 + i * 2) * (big ? .9 : .7), (big ? mix(-44, -15 - i * 3, k) : mix(-40, -13, k)) + sin(a) * rz); };
+  const path = (g, a, k, out) => { const { big, i } = g.userData, rx = big ? mix(46 + i * 15, 20 + i * 4, k) : mix(38, 18, k), rz = big ? mix(24 + i * 9, 9 + i * 2, k) : mix(20, 5, k); out.set(cos(a) * rx + (big ? -2 : 5), (big ? mix(25 + i * 6, 11.8 + i * 1.7, k) : mix(21, 10.6, k)) + sin(a * 3 + i * 2) * (big ? .9 : .7), (big ? mix(-44, -15 - i * 3, k) : mix(-40, -5.5, k)) + sin(a) * rz);
+    if (!big) for (const o of list) if (o !== g) { const d = min(1, hypot(o.position.x - out.x, o.position.z - out.z) / 9), q = 1 - d * d * (3 - 2 * d); out.y -= q * max(0, 3.4 - (o.position.y - out.y)); }      // the small one dives under the big ones
+    return out; };
   return {
     group, list, near(on, now = false) { want = on ? 1 : 0; if (now || !on) close = want; },
     tick(dt, t, dark) {
