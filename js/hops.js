@@ -36,7 +36,7 @@ export function hops(dest, { root, finish }) {
     if (guess === need) {
       li.className = 'good'; sfx.yay(); const s = toScreen(hero); burst(s.x, s.y, 28); cast.roar(pal); pal.userData.s.happy = 1; await wait(800); await say(T.good); pal.userData.s.happy = 0;
       if (!round++) { await clean(); await hop(hero, X0, ground(X0, Z), Z, 3); hero.rotation.y = 0; lay(); await say(T.next); busy = false; idle = 0; return; }
-      note('stones', Math.max(0, miss - 2)); desk.remove(); pal.userData.s.happy = 1; await say(`${TX.stones.end} ${TX.is(dest)}`); await wait(400); return finish();      // the first guess of each river can only be a guess
+      tags.forEach(t => t.remove()); tags = []; note('stones', Math.max(0, miss - 2)); desk.remove(); pal.userData.s.happy = 1; await say(`${TX.stones.end} ${TX.is(dest)}`); await wait(400); return finish();      // the first guess of each river can only be a guess
     }
     li.className = guess < need ? 'low' : 'high'; miss++; sfx.soft(); await say(guess < need ? T.low : T.high); await Promise.all([hop(hero, X0, ground(X0, Z), Z, 3), clean()]); await tween(200, k => { hero.rotation.y *= 1 - k; }); tags.slice(2).forEach(t => t.remove()); tags = tags.slice(0, 2);
     busy = false; idle = 0; if (tries.children.length > 1) say(T.list);
