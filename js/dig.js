@@ -1,4 +1,5 @@
 // Dinosaur dig: rub the sand away, find the bones, wake the dinosaur up, then find out who it is.
+import { tr, word } from './lang.js';
 import { THREE, define, camera, fit, look, tween, wait, ease, el, burst, toScreen, onPlane, flag, W, H } from './world.js';
 import { land, ground, bumpy, SPOT } from './land.js';
 import { troupe, swap } from './actors.js';
@@ -85,24 +86,24 @@ define('dig', ({ avoid, rounds = 2 }, { root, finish }) => {
     };
   });
   async function words() {
-    const [yes, no] = WORDS[id], list = shuffle([pick(yes), ...shuffle(no).slice(0, 2)]), box = el(`<div class="words">${list.map(w => `<button class="word" data-w="${w}">${w.replace('!', '')}</button>`).join('')}</div>`), G = DIG[2];
+    const [yes, no] = WORDS[id], list = shuffle([pick(yes), ...shuffle(no).slice(0, 2)]), box = el(`<div class="words">${list.map(w => `<button class="word" data-w="${w}">${word(w)}</button>`).join('')}</div>`), G = DIG[2];
     const b = await solve(box, '.word', q => yes.includes(q.dataset.w), () => say(G.ask), q => say(`${q.dataset.w} ${G.no}`), q => q.classList.add('now')); await say(`${b.dataset.w} ${TX.yes}`); await wait(300); box.remove();
   }
   async function why() {
-    const [q, right, ...wrong] = WHY[id], G = DIG[3], list = shuffle([right, ...wrong]), box = el(`<div class="whys">${list.map(([p, t]) => `<button class="why" data-t="${t}">${icon(p)}<span>${t}</span></button>`).join('')}</div>`);
+    const [q, right, ...wrong] = WHY[id], G = DIG[3], list = shuffle([right, ...wrong]), box = el(`<div class="whys">${list.map(([p, t]) => `<button class="why" data-t="${t}">${icon(p)}<span>${tr(t)}</span></button>`).join('')}</div>`);
     const b = await solve(box, '.why', e => e.dataset.t === right[1], async () => { if (await say(q)) await readAll([...box.children].map(e => [e, e.dataset.t])); }, () => say(`${G.no} ${q}`), e => e.classList.add('now')); await say(`${b.dataset.t} ${G.why}`); g.userData.s.happy = 0; box.remove();
-    const plants = BY[id].food === 'leaves', two = el(`<div class="whys two">${[['leaves', 'plant eater', 1], ['meat', 'meat eater', 0]].map(([p, t, k]) => `<button class="why" data-k="${k}">${food(p)}<span>${t}</span></button>`).join('')}</div>`);
+    const plants = BY[id].food === 'leaves', two = el(`<div class="whys two">${[['leaves', 'plant eater', 1], ['meat', 'meat eater', 0]].map(([p, t, k]) => `<button class="why" data-k="${k}">${food(p)}<span>${tr(t)}</span></button>`).join('')}</div>`);
     await solve(two, '.why', e => !!+e.dataset.k === plants, () => say(G.kind), () => say(`${G.no} ${G.kind}`), e => e.classList.add('now')); await say(plants ? G.plants : G.meat); two.remove();
   }
   async function truth() {
     // the ear reads a sentence, and the sentence itself is the answer
-    const G = DIG[4], list = trueFalse(id), box = el(`<div class="side">${list.map(([t, ok]) => `<div class="truth" data-ok="${ok}"><button class="listen" aria-label="Listen">${ear}</button><button class="tap">${t}</button></div>`).join('')}</div>`); box.querySelectorAll('.listen').forEach(b => { b.onclick = e => { e.stopPropagation(); idle = 0; if (again) say(b.nextElementSibling.textContent); }; });
-    const b = await solve(box, '.tap', e => !!+e.parentNode.dataset.ok, () => say(G.ask), () => say(G.no), e => e.parentNode.classList.add('now')); const t = b.textContent; b.parentNode.classList.add('yes'); await say(`${t} ${G.yes}`); box.remove(); return t;
+    const G = DIG[4], list = trueFalse(id), box = el(`<div class="side">${list.map(([t, ok]) => `<div class="truth" data-ok="${ok}"><button class="listen" aria-label="Listen">${ear}</button><button class="tap" data-t="${t}">${tr(t)}</button></div>`).join('')}</div>`); box.querySelectorAll('.listen').forEach(b => { b.onclick = e => { e.stopPropagation(); idle = 0; if (again) say(b.nextElementSibling.dataset.t); }; });
+    const b = await solve(box, '.tap', e => !!+e.parentNode.dataset.ok, () => say(G.ask), () => say(G.no), e => e.parentNode.classList.add('now')); const t = b.dataset.t; b.parentNode.classList.add('yes'); await say(`${t} ${G.yes}`); box.remove(); return t;
   }
   async function chart() {
     const G = DIG[5], list = shuffle([id, ...shuffle(DINOS.map(d => d.id).filter(i => i !== id)).slice(0, 3)]), box = el(`<div class="side"><button class="line ask">${ear}<span></span></button>${table(list)}</div>`), line = box.querySelector('.ask'); box.querySelector(`[data-r="${id}"]`).classList.add('me');
     for (const me of [1, undefined]) {
-      const q = askTable(list, me), ask = () => say(q.t); line.lastElementChild.textContent = q.t; line.onclick = ask; let n = 0; box.querySelectorAll('.look,.yes').forEach(e => e.classList.remove('look', 'yes'));
+      const q = askTable(list, me), ask = () => say(q.t); line.lastElementChild.innerHTML = rich(q.t); line.onclick = ask; let n = 0; box.querySelectorAll('.look,.yes').forEach(e => e.classList.remove('look', 'yes'));
       const b = await solve(box, 'td', e => e.dataset.k === q.k && isRight(q, list, id, e.dataset.id), ask, () => { if (n++) box.querySelectorAll(`[data-k="${q.k}"],[data-c="${q.k}"]`).forEach(e => e.classList.add('look')); return say(`${G.no} ${q.t}`); }, e => e.classList.add('look')); await say(G.yes); g.userData.s.happy = 0; await wait(200);
     }
     box.remove();

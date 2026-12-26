@@ -7,6 +7,7 @@ import { sample, loadMore } from './voice.js';
 import { unlock } from './sfx.js';
 import { hub, toMarket, face } from './hub.js';
 import { icon } from './icons.js';
+import { langRows, langTap } from './lang.js';
 const dlg = document.getElementById('parent');
 const seg = (id, list, val) => `<div class="seg" id="${id}" role="group">${list.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
 const FINE = { stones: ['밟을 숫자', [5, 7, 10]], dig: ['이름 보기 수', [2, 3, 4]], eggs: ['공룡 수', [3, 4, 5]] };      // small steps inside stage 1
@@ -21,11 +22,12 @@ export function openParent(on) {
     <section><h3>하루 사용 시간</h3>${seg('p-limit', [[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분'], [0, '제한 없음']], S.limit)}<p>오늘 ${Math.round(d.used / 60)}분 썼습니다. 시간이 되어도 하던 놀이와 하루 미션은 마친 뒤 공룡들이 잠듭니다. 잠든 뒤에 시간을 늘리면 이어서 놀 수 있습니다.</p></section>
     <section><h3>나이별 단계</h3>${seg('p-age', AGES.map((t, i) => [i + 1, t]), all)}<p>나이를 누르면 놀이가 모두 그 단계로 바뀝니다. 놀이마다 따로 고를 수도 있습니다. 단계를 바꿔도 별, 카드, 공원은 그대로 남습니다.</p>
     ${Object.entries(ABOUT).map(([k, [name, list]]) => `<div class="game"><div class="row"><span>${name}</span>${seg('s-' + k, list.map((_, i) => [i + 1, `${i + 3}세`]), S.stage[k])}</div><p>${list[S.stage[k] - 1]}</p>${easy(k) ? `<p class="up">최근 세 번을 거의 틀리지 않았습니다. 만 ${S.stage[k] + 3}세 단계로 올려 볼 만합니다.</p>` : ''}${FINE[k] && S.stage[k] === 1 ? `<div class="row fine"><span>${FINE[k][0]}</span>${seg('p-' + k, FINE[k][1].map(n => [n, n]), S.level[k])}</div>` : ''}</div>`).join('')}</section>
+    <section><h3>언어</h3>${langRows('공룡 이름을')}</section>
     <section><h3>음성</h3>${[['en', '영어'], ['ko', '한국어'], ['zh', '중국어']].map(([l, t]) => `<div class="row"><span>${t}</span><button type="button" class="hear" data-l="${l}">들어 보기</button></div>`).join('')}
     <div class="row"><span>효과음</span>${seg('p-sound', [[true, '켜기'], [false, '끄기']], S.sound)}</div></section>
     <section><h3>만든 공룡 <small>6마리까지 남고, 넘으면 오래된 것부터 사라집니다</small></h3><div class="mine">${S.mine.map((m, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}번째 공룡 지우기"><img src="${m.img}" alt=""><i>지우기</i></button>`).join('') || '<p>아직 없습니다.</p>'}</div></section>
     <section><h3>오늘 다시 하기</h3><p>사용 시간과 하루 미션을 처음으로 돌립니다. 별, 카드, 공원은 그대로 남습니다.</p><button type="button" id="p-reset">오늘 다시 하기</button></section>
-    <footer>공룡과 계곡은 이 앱을 위해 직접 만든 3D입니다. 몸의 모양은 화석으로 알려진 특징을 따랐고, 색과 무늬, 울음소리는 상상한 것입니다. 길이와 무게, 살았던 때는 연구마다 조금씩 달라 어림한 값입니다. 공룡들은 실제로는 서로 다른 시대와 장소에 살았고, 크기 차이는 화면에 맞게 줄였습니다. 글꼴: Quicksand, Jua, LXGW WenKai TC (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어, 비상업용)로 만든 합성 음성.</footer></div>`;
+    <footer>공룡과 계곡은 이 앱을 위해 직접 만든 3D입니다. 몸의 모양은 화석으로 알려진 특징을 따랐고, 색과 무늬, 울음소리는 상상한 것입니다. 길이와 무게, 살았던 때는 연구마다 조금씩 달라 어림한 값입니다. 공룡들은 실제로는 서로 다른 시대와 장소에 살았고, 크기 차이는 화면에 맞게 줄였습니다. 글꼴: Quicksand, Jua, LXGW WenKai TC, ZCOOL KuaiLe (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어와 중국어 설명, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어 이름, 비상업용)로 만든 합성 음성.</footer></div>`;
   };
   draw(); dlg.showModal();
   dlg.onclick = e => {
@@ -40,6 +42,7 @@ export function openParent(on) {
       else { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '모두 지워집니다. 한 번 더'; return; } remove(p); if (!me) { next = on.list; return dlg.close(); } }
       if (grown()) loadMore(); draw(); dlg.scrollTop = y; return;
     }
+    if (langTap(b)) { const y = dlg.scrollTop; draw(); dlg.scrollTop = y; return; }
     if (b.dataset.l) { unlock(); return sample(b.dataset.l); }
     if (b.dataset.i) { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.querySelector('i').textContent = '한 번 더'; return; } S.mine.splice(+b.dataset.i, 1); }
     else if (b.id === 'p-reset') { S.day = null; day(); b.textContent = '돌렸습니다'; save(); return; }

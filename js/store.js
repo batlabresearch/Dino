@@ -1,5 +1,6 @@
 // Everything is saved on this device only.
 import { BY, CALL_ORDER, DINOS, GAMES, STAR } from './data.js';
+import { useLang } from './lang.js';
 // The app was called Dino Helper until 2026-12-26. These names stay: the records on the tablets and the market page use them.
 const BASE = 'dino-helper-v1', LIST = 'dino-helper-players';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -31,11 +32,11 @@ const saved = read(LIST);
 export const players = (Array.isArray(saved?.list) ? saved.list : []).filter(p => typeof p?.k === 'string' && typeof p.name === 'string' && typeof p.pic === 'string');
 for (const p of players) if (!BY[p.pic]) p.pic = [STAR, ...DINOS.map(d => d.id)].find(i => !players.some(q => q.pic === i)) ?? STAR;
 export let me = players.find(p => p.k === saved.last) ?? players[0] ?? null;
-load(me?.k ?? ' ');
+load(me?.k ?? ' '); useLang('dino', me?.k);
 const keep = () => write(LIST, { list: players, last: me?.k ?? '' });
 export const MOST = 8;
 export const peek = p => p === me ? S : read(BASE + p.k) ?? fresh();       // a look at somebody's things without changing who plays
-export function use(p) { if (p !== me) { me = p; load(p.k); } keep(); }
+export function use(p) { if (p !== me) { me = p; load(p.k); } keep(); useLang('dino', p.k); }
 export function add(name, pic) { const p = { k: '.' + Date.now().toString(36), name, pic }; players.push(p); me = null; use(p); save(); return p; }
 export function rename(p, name, pic) { p.name = name; p.pic = pic; keep(); }
 /** Takes an ID away together with everything that was saved for it. */

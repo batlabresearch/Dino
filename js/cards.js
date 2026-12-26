@@ -3,16 +3,17 @@ import { BY } from './data.js';
 import { COLS, cell } from './stages.js';
 import { icon } from './icons.js';
 import { PIC } from './props.js';
-import { say } from './voice.js';
+import { say, written } from './voice.js';
+import { lang, tr, names, plate as card } from './lang.js';
 import { sfx } from './sfx.js';
 
 /** The name in three languages, for the buttons with names. */
-export const plate = id => `<b>${BY[id].en}</b><span><i lang="ko">${BY[id].ko}</i><i lang="zh-CN">${BY[id].zh}</i></span>`;
-export const name3 = id => `<b lang="en">${BY[id].en}</b> <i lang="ko">${BY[id].ko}</i> <i lang="zh-CN">${BY[id].zh}</i>`;
+export const plate = id => card(BY[id]);
+export const name3 = id => names(BY[id]);
 /** 'It is not {triceratops}.' as HTML. */
-export const rich = t => t.replace(/\w+-\w+/g, '<span class="nb">$&</span>').replace(/\{(\w+)\}/g, (_, id) => `<span class="n3">${name3(id)}</span>`);
+export const rich = t => lang.say === 'en' ? t.replace(/\w+-\w+/g, '<span class="nb">$&</span>').replace(/\{(\w+)\}/g, (_, id) => `<span class="n3"><b lang="en">${BY[id].en}</b> ${names(BY[id], 'en')}</span>`) : written(t) + (t.match(/\{\w+\}/g) ?? []).map(m => ` <span class="n3">${names(BY[m.slice(1, -1)], lang.say)}</span>`).join('');
 export const ear = '<span class="ear" role="img" aria-label="Listen">' + icon('ear') + '</span>';
-export const table = list => `<table class="nums"><tr><th></th>${COLS.map(([k, t, u]) => `<th data-c="${k}">${t}<small>${u}</small></th>`).join('')}</tr>${list.map(id => `<tr data-r="${id}"><th class="n3">${name3(id)}</th>${COLS.map(([k]) => `<td data-id="${id}" data-k="${k}">${cell(id, k)}</td>`).join('')}</tr>`).join('')}</table>`;
+export const table = list => `<table class="nums"><tr><th></th>${COLS.map(([k, t, u]) => `<th data-c="${k}">${tr(t)}<small>${tr(u)}</small></th>`).join('')}</tr>${list.map(id => `<tr data-r="${id}"><th class="n3">${name3(id)}</th>${COLS.map(([k]) => `<td data-id="${id}" data-k="${k}">${tr(String(cell(id, k)))}</td>`).join('')}</tr>`).join('')}</table>`;
 /** A small picture of a food. A leaf is drawn: the bunch of leaves is too fine at this size. */
 export const food = k => k === 'leaves' ? icon('leaf') : `<img src="${PIC[k]}" alt="">`;
 /** The picture that belongs to a clue: a part of the body, a small drawing, or the face of a friend with a sign on it. */

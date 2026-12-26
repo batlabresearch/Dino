@@ -1,4 +1,5 @@
 // Make a dinosaur: pick a body and colours, add a pattern, draw on the skin with a finger, then it lives in the valley.
+import { tr } from './lang.js';
 import { THREE, define, camera, fit, look, tween, wait, ease, el, burst, toScreen, pxPer, flag, W, H } from './world.js';
 import { land, ground, riverX, SPOT, WATER } from './land.js';
 import { place, facing, troupe } from './actors.js';
@@ -10,7 +11,7 @@ import { sfx, ambient } from './sfx.js';
 import { S, save, note } from './store.js';
 import { icon } from './icons.js';
 import { guide, steps, helpButton, mid } from './guide.js';
-import { readAll, ear } from './cards.js';
+import { readAll, rich, ear } from './cards.js';
 import { DINOS, BY, TX, pick, shuffle } from './data.js';
 import { SHOP, order, hidden } from './stages.js';
 let taught = 0; const KINDS = ['plain', 'stripes', 'spots', 'patches'], hex = c => '#' + c.toString(16).padStart(6, '0');
@@ -44,7 +45,7 @@ define('maker', (_, { root, finish }) => {
   }
   /* the order */
   const lines = () => [...paper.children], drops = i => `<i class="swatch" style="--c:${hex(INKS[i][1])}"></i>`, TAB = { base: 'body', skin: 'color', kind: 'pattern', ink: 'pattern' }, KEY = { base: 'b', skin: 's', kind: 'n', ink: 'i' };
-  if (need.length) { paper = el(`<div class="order">${need.map(o => `<button class="line">${st === 4 || o.k === 'base' ? ear : o.k === 'skin' ? drops(o.v) : icon(KINDS[o.v])}<span>${o.t}</span></button>`).join('')}</div>`); paper.onclick = e => { const b = e.target.closest('.line'); if (b && !busy && !flag.guide) readAll([[b, need[lines().indexOf(b)].t]]); }; }
+  if (need.length) { paper = el(`<div class="order">${need.map(o => `<button class="line">${st === 4 || o.k === 'base' ? ear : o.k === 'skin' ? drops(o.v) : icon(KINDS[o.v])}<span>${rich(o.t)}</span></button>`).join('')}</div>`); paper.onclick = e => { const b = e.target.closest('.line'); if (b && !busy && !flag.guide) readAll([[b, need[lines().indexOf(b)].t]]); }; }
   const mark = () => { if (paper) need.forEach((o, i) => lines()[i].classList.toggle('met', fits(o))); }, wish = () => readAll(need.map((o, i) => [lines()[i], o.t]));
   /** After two mistakes the right buttons light up. */
   function hint() { document.querySelectorAll('.tabs .hint,.tray .hint').forEach(b => b.classList.remove('hint')); const o = need.find(q => !fits(q)); if (!o || miss < 2) return; if (tab !== TAB[o.k]) tabs.querySelector(`[data-k="${TAB[o.k]}"]`).classList.add('hint'); else tray.querySelector(`[data-${KEY[o.k]}="${o.v}"]`)?.classList.add('hint'); }
@@ -62,7 +63,7 @@ define('maker', (_, { root, finish }) => {
     const u = g.userData.meshes.live.material.userData.u, tone = { grass: [0x7f9445, 0x93a55a, 0x5d7534], sand: [0xc9b27c, 0xdac795, 0xa98f5c], water: [0x3f93a8, 0x62afbf, 0x2b7288] }[place5];
     for (const [n, c] of [['cBack', tone[0]], ['cBelly', tone[1]], ['cMark', tone[2]], ['cAcc', tone[2]]]) { const was = u[n].was ??= u[n].value.clone(); u[n].value.copy(was).lerp(new THREE.Color(c), k * .8); }
   }
-  const choose = () => new Promise(res => { const box = el(`<div class="whys two">${[['eye', SHOP.easy, 0], ['noeye', SHOP.hard, 1]].map(([i, t, k]) => `<button class="why" data-k="${k}">${icon(i)}<span>${t.replace('!', '')}</span></button>`).join('')}</div>`), read = () => say(SHOP.guess).then(k => k && readAll([...box.children].map((b, i) => [b, i ? SHOP.hard : SHOP.easy]))); read(); box.onclick = e => { const b = e.target.closest('.why'); if (!b) return; sfx.tap(); box.remove(); res(b.dataset.k === '1'); }; });
+  const choose = () => new Promise(res => { const box = el(`<div class="whys two">${[['eye', SHOP.easy, 0], ['noeye', SHOP.hard, 1]].map(([i, t, k]) => `<button class="why" data-k="${k}">${icon(i)}<span>${tr(t).replace(/[!！]/, '')}</span></button>`).join('')}</div>`), read = () => say(SHOP.guess).then(k => k && readAll([...box.children].map((b, i) => [b, i ? SHOP.hard : SHOP.easy]))); read(); box.onclick = e => { const b = e.target.closest('.why'); if (!b) return; sfx.tap(); box.remove(); res(b.dataset.k === '1'); }; });
   async function test() {
     if (busy || flag.guide) return; busy = true; tabs.remove(); tray.remove(); ok.style.display = 'none'; if (turn) { const t = turn; tween(300, q => { turn = t * (1 - q); sit(); }); } const guess = await choose(), hid = hidden(place5, me); let gone; g.userData.s.look = -.1;
     const id = me.base === 'tyrannosaurus' ? 'spinosaurus' : 'tyrannosaurus'; seeker = cast.add(id, { size: 6.5 }, OX - 6.4, Z - 2.2, -.2); const came = cast.enter(seeker, OX - 6.4, Z - 2.2, -.2, 3.4, 9); say(SHOP.seek); if (hid) tween(1500, melt); await came; const s = seeker.userData.s; await tween(2200, k => { s.look = Math.sin(k * 12.6) * .6; }, ease.line); s.look = 0; cast.speaker = seeker;

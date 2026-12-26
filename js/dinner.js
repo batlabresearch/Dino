@@ -1,4 +1,5 @@
 // Dinner time: a hungry dinosaur says what it eats. The child drags the food to its mouth, three times.
+import { tr } from './lang.js';
 import { THREE, define, camera, fit, look, tween, wait, ease, el, burst, toScreen, pxPer, flag, W, H } from './world.js';
 import { land, ground } from './land.js';
 import { troupe, follow, swap } from './actors.js';
@@ -35,7 +36,7 @@ define('dinner', ({ avoid, rounds = 3 }, { root, finish }) => {
   const rows = () => job.text.map((t, i) => [paper.children[i], t]), cells = () => [...board.querySelectorAll('.ten button')];
   function order(d) {
     paper?.remove(); board?.remove(); job = meal(st); job.food = d.food; job.text = [DINNER.eat[d.food], ...job.say(job)]; n = job.h; off = 0; const pics = [food(d.food), `<b class="numeral">${job.n}</b>`, `<b class="numeral">${job.h}</b>`];
-    paper = el(`<div class="order">${job.text.map((t, i) => `<button class="line">${st === 4 ? ear : pics[i]}<span>${t}</span></button>`).join('')}</div>`); paper.onclick = e => { const b = e.target.closest('.line'), i = [...paper.children].indexOf(b); if (!b || busy || flag.guide) return; idle = 0; readAll([[b, job.text[i]]]); };
+    paper = el(`<div class="order">${job.text.map((t, i) => `<button class="line">${st === 4 ? ear : pics[i]}<span>${tr(t)}</span></button>`).join('')}</div>`); paper.onclick = e => { const b = e.target.closest('.line'), i = [...paper.children].indexOf(b); if (!b || busy || flag.guide) return; idle = 0; readAll([[b, job.text[i]]]); };
     board = el(`<div class="table10"><div class="ten">${Array.from({ length: 10 }, (_, i) => `<button data-i="${i}" aria-label="Place ${i + 1}"></button>`).join('')}</div><button class="done" aria-label="Ready">${icon('check')}</button></div>`); board.querySelector('.done').onclick = check; board.querySelector('.ten').onclick = e => { const b = e.target.closest('.on'); if (!b || busy || flag.guide || n <= job.h) return; idle = 0; n--; sfx.take(job.food); set(); say(`${TX.count(n)}`.replace('Zero!', '')); }; set();
   }
   const set = () => cells().forEach((b, i) => { b.className = `${i < n ? 'on' : ''} ${i < job.h && i < n ? 'old' : ''} ${off > 1 && i >= n && i < job.n ? 'help' : ''}`; if (i < n ? !b.firstChild : b.firstChild) b.innerHTML = i < n ? food(job.food) : ''; });
