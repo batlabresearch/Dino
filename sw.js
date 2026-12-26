@@ -1,5 +1,5 @@
 // Keeps the whole app on the tablet so it opens without internet. Change V when files change.
-const V = 'dino-helper-10';
+const V = 'dino-helper-11';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'fonts/en.ttf', 'fonts/ko.ttf', 'fonts/zh.ttf', 'fonts/say-ko.woff', 'fonts/say-zh.woff', 'js/vendor/three.js', 'dino/dinos.json', 'dino/dinos.bin', 'voice/index.json', 'voice/all.mp3', 'voice/more.json', 'voice/more.mp3', 'sound/fx.json', 'sound/fx.mp3',
   ...['actors', 'album', 'bedtime', 'cards', 'critters', 'data', 'dig', 'dinner', 'dino', 'eggs', 'flyers', 'guide', 'home', 'hub', 'icons', 'lang', 'land', 'looks', 'main', 'maker', 'own', 'parent', 'park', 'players', 'props', 'sfx', 'shape', 'share', 'hops', 'path', 'stages', 'stones', 'store', 'tree', 'visit', 'voice', 'volcano', 'wild', 'words', 'world'].map(f => `js/${f}.js`)];
 // A Korean or Chinese guide is a big file: it is kept from the first time somebody uses it, and fetched again with a new version only where it was kept.
