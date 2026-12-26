@@ -1,5 +1,6 @@
 // Everything is saved on this device only.
 import { BY, CALL_ORDER, DINOS, GAMES, STAR } from './data.js';
+// The app was called Dino Helper until 2026-12-26. These names stay: the records on the tablets and the market page use them.
 const BASE = 'dino-helper-v1', LIST = 'dino-helper-players';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };

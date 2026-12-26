@@ -1,6 +1,6 @@
-# Dino Helper
+# Dino Park
 
-[![화산이 있는 골짜기에서 티라노사우루스와 트리케라톱스를 비롯한 공룡 아홉 마리가 걸어 다니는 모습](share-2.jpg)](https://batlabresearch.github.io/Dino/)
+[![화산이 있는 골짜기에서 티라노사우루스와 트리케라톱스를 비롯한 공룡 아홉 마리가 걸어 다니는 모습](share-3.jpg)](https://batlabresearch.github.io/Dino/)
 
 태블릿에서 손으로 만지며 노는 공룡 놀이 앱입니다. 만 3세부터 7세까지, 나이마다 놀이 내용이 달라집니다.
 
